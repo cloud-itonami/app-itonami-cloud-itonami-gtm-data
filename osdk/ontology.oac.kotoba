@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-gtm-data
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamigtmdata.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-gtm-data")
+  (:iri-base "https://itonami.cloud/ns/itonami-gtm-data#")
+
+  (class :itonami-gtm-data/TenantRepository
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
+    (:primary-key :itonami-gtm-data/entityId)
+    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/repoName :itonami-gtm-data/iscoCode :itonami-gtm-data/maturityLevel :itonami-gtm-data/snapshotDate :itonami-gtm-data/hasGeneratedData])
+    (:invariant "repoName must match the pattern cloud-itonami-isco-'d{4} and iscoCode must be a valid 4-digit ISCO classification.")
+    (:meaning "Ensures each tenant repository is uniquely identified by its repoName within the fleet and carries a valid ISCO code."))
+
+  (class :itonami-gtm-data/IscoVertical
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
+    (:primary-key :itonami-gtm-data/entityId)
+    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/iscoCode :itonami-gtm-data/verticalLabel :itonami-gtm-data/majorGroup :itonami-gtm-data/subGroup :itonami-gtm-data/tenantCount])
+    (:invariant "A DataLadSnapshot with a snapshotDate earlier than the current run date must not have its generatedSizeBytes or totalTenants altered.")
+    (:meaning "Guarantees that once a DataLad snapshot is created for a given date, its content is not modified in place."))
+
+  (class :itonami-gtm-data/FleetSalesRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
+    (:primary-key :itonami-gtm-data/entityId)
+    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/repoName :itonami-gtm-data/salesList :itonami-gtm-data/outreachDraft :itonami-gtm-data/adStrategy :itonami-gtm-data/snapshotDate])
+    (:invariant "For every TenantRepository with hasGeneratedData true, there must exist exactly one FleetSalesRecord with non-null salesList, outreachDraft,")
+    (:meaning "Enforces that every tenant repository in the fleet has a corresponding FleetSalesRecord with all three GTM artifacts populated."))
+
+  (class :itonami-gtm-data/DataLadSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
+    (:primary-key :itonami-gtm-data/entityId)
+    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/snapshotDate :itonami-gtm-data/totalTenants :itonami-gtm-data/storageBackend :itonami-gtm-data/annexed :itonami-gtm-data/generatedSizeBytes])
+    (:invariant "For a given DataLadSnapshot, tenantChunks must form a contiguous sequence from chunkIndex 0 to max(chunkIndex) with no missing indices.")
+    (:meaning "Ensures tenant chunks are sequentially indexed with no gaps, supporting reliable bulk retrieval from the key-value store."))
+
+  (class :itonami-gtm-data/TenantChunk
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
+    (:primary-key :itonami-gtm-data/entityId)
+    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/chunkIndex :itonami-gtm-data/tenantCount :itonami-gtm-data/snapshotDate :itonami-gtm-data/isComplete])
+    (:invariant "activityCount on any AdsStoreEntry must not exceed 10000 governed activities.")
+    (:meaning "Prevents unbounded growth of governed activities within a single AdsStoreEntry."))
+
+  (class :itonami-gtm-data/AdsStoreEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
+    (:primary-key :itonami-gtm-data/entityId)
+    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/repoName :itonami-gtm-data/activityCount :itonami-gtm-data/lastUpdated :itonami-gtm-data/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An entry in the fleet-wide sales and ads operational store, holding governed activities for a single tenant."))
+
+  (relation :itonami-gtm-data/tenantRepositoryBelongsToVertical
+    (:from :itonami-gtm-data/TenantRepository)
+    (:to :itonami-gtm-data/IscoVertical)
+    (:foreign-key :itonami-gtm-data/entityId))
+
+  (relation :itonami-gtm-data/fleetSalesRecordForRepository
+    (:from :itonami-gtm-data/FleetSalesRecord)
+    (:to :itonami-gtm-data/TenantRepository)
+    (:foreign-key :itonami-gtm-data/entityId))
+
+  (relation :itonami-gtm-data/dataLadSnapshotContainsChunk
+    (:from :itonami-gtm-data/DataLadSnapshot)
+    (:to :itonami-gtm-data/TenantChunk)
+    (:foreign-key :itonami-gtm-data/entityId))
+
+  (relation :itonami-gtm-data/adsStoreEntryForRepository
+    (:from :itonami-gtm-data/AdsStoreEntry)
+    (:to :itonami-gtm-data/TenantRepository)
+    (:foreign-key :itonami-gtm-data/entityId))
+
+  (relation :itonami-gtm-data/fleetSalesRecordInSnapshot
+    (:from :itonami-gtm-data/FleetSalesRecord)
+    (:to :itonami-gtm-data/DataLadSnapshot)
+    (:foreign-key :itonami-gtm-data/entityId))
+
+  (action :itonami-gtm-data/refresh-tenant-repository-snapshot
+    (:target :itonami-gtm-data/TenantRepository)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates the snapshotDate and hasGeneratedData fields for a tenant repository after a new fleet-wide generation run completes."))
+
+  (action :itonami-gtm-data/promote-isco-vertical-tenant-count
+    (:target :itonami-gtm-data/IscoVertical)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Recalculates the tenantCount for an ISCO vertical based on the current set of tenant repositories mapped to it."))
+
+  (action :itonami-gtm-data/generate-fleet-sales-record
+    (:target :itonami-gtm-data/FleetSalesRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a fleet sales record for a tenant repository, populating salesList, outreachDraft, and adStrategy references."))
+
+  (action :itonami-gtm-data/archive-data-lad-snapshot
+    (:target :itonami-gtm-data/DataLadSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a DataLad snapshot as archived and triggers git-annex drop to release local B2 content while preserving the pointer."))
+
+  (action :itonami-gtm-data/validate-tenant-chunk-completeness
+    (:target :itonami-gtm-data/TenantChunk)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Checks whether all expected tenants are present in a chunk and sets isComplete to true if validation passes."))
+
+)
