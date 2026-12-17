@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { DataLadSnapshot } from './DataLadSnapshot.js';
+import type { GtmDataSchemeEntry } from './GtmDataSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,31 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace TenantChunk {
+export namespace GtmDataReceipt {
   export type PropertyKeys =
-    | 'chunkIndex'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isComplete'
-    | 'snapshotDate'
-    | 'tenantCount'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly dataLadSnapshot: $SingleLinkAccessor<DataLadSnapshot>;
+    readonly schemeEntry: $SingleLinkAccessor<GtmDataSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ChunkIndex'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly chunkIndex: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,12 +58,6 @@ export namespace TenantChunk {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +70,39 @@ export namespace TenantChunk {
     /**
      *   property status: active
      *
-     *   display name: 'IsComplete'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isComplete: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotDate'
+     *   display name: 'ReceiptId'
      */
-    readonly snapshotDate: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'TenantCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tenantCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -100,38 +115,44 @@ export namespace TenantChunk {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<TenantChunk, TenantChunk.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<GtmDataReceipt, GtmDataReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TenantChunk.Props = keyof TenantChunk.Props,
-  > = $Osdk.Instance<TenantChunk, OPTIONS, K>;
+    K extends keyof GtmDataReceipt.Props = keyof GtmDataReceipt.Props,
+  > = $Osdk.Instance<GtmDataReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof TenantChunk.Props = keyof TenantChunk.Props,
+    K extends keyof GtmDataReceipt.Props = keyof GtmDataReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface TenantChunk extends $ObjectTypeDefinition {
+export interface GtmDataReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'TenantChunk';
-  primaryKeyApiName: 'entityId';
+  apiName: 'GtmDataReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: TenantChunk.ObjectSet;
-    props: TenantChunk.Props;
-    linksType: TenantChunk.Links;
-    strictProps: TenantChunk.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'TenantChunk';
-    description: 'A chunked segment of the key-value tenant store used for bulk governed activity persistence.';
-    displayName: 'Tenant Chunk';
+    objectSet: GtmDataReceipt.ObjectSet;
+    props: GtmDataReceipt.Props;
+    linksType: GtmDataReceipt.Links;
+    strictProps: GtmDataReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'GtmDataReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for GTM-DATA.';
+    displayName: 'GTM-DATA Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface TenantChunk extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dataLadSnapshot: $ObjectMetadata.Link<DataLadSnapshot, false>;
+      schemeEntry: $ObjectMetadata.Link<GtmDataSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ChunkIndex'
+       *   display name: 'CanonicalTargetId'
        */
-      chunkIndex: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,12 +193,6 @@ export interface TenantChunk extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +205,39 @@ export interface TenantChunk extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsComplete'
+       *   display name: 'OntologyVerificationState'
        */
-      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotDate'
+       *   display name: 'ReceiptId'
        */
-      snapshotDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TenantCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      tenantCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -217,22 +250,28 @@ export interface TenantChunk extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.TenantChunk';
+    rid: 'ri.GtmDataReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const TenantChunk = {
+export const GtmDataReceipt = {
   type: 'object',
-  apiName: 'TenantChunk',
+  apiName: 'GtmDataReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.TenantChunk',
+    rid: 'ri.GtmDataReceipt',
   },
-} satisfies TenantChunk & { internalDoNotUseMetadata: { rid: string } } as TenantChunk;
+} satisfies GtmDataReceipt & { internalDoNotUseMetadata: { rid: string } } as GtmDataReceipt;

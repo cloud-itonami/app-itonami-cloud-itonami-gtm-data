@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TenantRepository } from './TenantRepository.js';
-import type { DataLadSnapshot } from './DataLadSnapshot.js';
+import type { GtmDataConceptNode } from './GtmDataConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace FleetSalesRecord {
+export namespace GtmDataCrosswalkEdge {
   export type PropertyKeys =
-    | 'adStrategy'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'outreachDraft'
-    | 'repoName'
-    | 'salesList'
-    | 'snapshotDate'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly fleetSalesRecords: TenantRepository.ObjectSet;
-    readonly fleetSalesRecordsViaFleetSalesRecordInSnapshot: DataLadSnapshot.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<GtmDataConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AdStrategy'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly adStrategy: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -52,15 +58,15 @@ export namespace FleetSalesRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +82,33 @@ export namespace FleetSalesRecord {
     /**
      *   property status: active
      *
-     *   display name: 'OutreachDraft'
+     *   display name: 'MappingRelation'
      */
-    readonly outreachDraft: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RepoName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly repoName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SalesList'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly salesList: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotDate'
+     *   display name: 'TargetConceptCode'
      */
-    readonly snapshotDate: $PropType['timestamp'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetSchemeCode'
+     */
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -112,35 +124,35 @@ export namespace FleetSalesRecord {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<FleetSalesRecord, FleetSalesRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<GtmDataCrosswalkEdge, GtmDataCrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FleetSalesRecord.Props = keyof FleetSalesRecord.Props,
-  > = $Osdk.Instance<FleetSalesRecord, OPTIONS, K>;
+    K extends keyof GtmDataCrosswalkEdge.Props = keyof GtmDataCrosswalkEdge.Props,
+  > = $Osdk.Instance<GtmDataCrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof FleetSalesRecord.Props = keyof FleetSalesRecord.Props,
+    K extends keyof GtmDataCrosswalkEdge.Props = keyof GtmDataCrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface FleetSalesRecord extends $ObjectTypeDefinition {
+export interface GtmDataCrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'FleetSalesRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'GtmDataCrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: FleetSalesRecord.ObjectSet;
-    props: FleetSalesRecord.Props;
-    linksType: FleetSalesRecord.Links;
-    strictProps: FleetSalesRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'FleetSalesRecord';
-    description: "A single tenant's go-to-market sales entry within the fleet-wide sales and ads summary.";
-    displayName: 'Fleet Sales Record';
+    objectSet: GtmDataCrosswalkEdge.ObjectSet;
+    props: GtmDataCrosswalkEdge.Props;
+    linksType: GtmDataCrosswalkEdge.Links;
+    strictProps: GtmDataCrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'GtmDataCrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting GTM-DATA concepts to external registries.';
+    displayName: 'GTM-DATA Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,30 @@ export interface FleetSalesRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      fleetSalesRecords: $ObjectMetadata.Link<TenantRepository, true>;
-      fleetSalesRecordsViaFleetSalesRecordInSnapshot: $ObjectMetadata.Link<DataLadSnapshot, true>;
+      sourceConcept: $ObjectMetadata.Link<GtmDataConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AdStrategy'
+       *   display name: 'CanonicalTargetId'
        */
-      adStrategy: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,15 +193,15 @@ export interface FleetSalesRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +217,33 @@ export interface FleetSalesRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OutreachDraft'
+       *   display name: 'MappingRelation'
        */
-      outreachDraft: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RepoName'
+       *   display name: 'OntologyVerificationState'
        */
-      repoName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SalesList'
+       *   display name: 'RepositoryAnchorId'
        */
-      salesList: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotDate'
+       *   display name: 'TargetConceptCode'
        */
-      snapshotDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetSchemeCode'
+       */
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,21 +257,21 @@ export interface FleetSalesRecord extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.FleetSalesRecord';
+    rid: 'ri.GtmDataCrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const FleetSalesRecord = {
+export const GtmDataCrosswalkEdge = {
   type: 'object',
-  apiName: 'FleetSalesRecord',
+  apiName: 'GtmDataCrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.FleetSalesRecord',
+    rid: 'ri.GtmDataCrosswalkEdge',
   },
-} satisfies FleetSalesRecord & { internalDoNotUseMetadata: { rid: string } } as FleetSalesRecord;
+} satisfies GtmDataCrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as GtmDataCrosswalkEdge;

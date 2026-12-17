@@ -1,5 +1,3 @@
-export { archiveDataLadSnapshot } from './actions/archiveDataLadSnapshot.js';
-export { generateFleetSalesRecord } from './actions/generateFleetSalesRecord.js';
-export { promoteIscoVerticalTenantCount } from './actions/promoteIscoVerticalTenantCount.js';
-export { refreshTenantRepositorySnapshot } from './actions/refreshTenantRepositorySnapshot.js';
-export { validateTenantChunkCompleteness } from './actions/validateTenantChunkCompleteness.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';

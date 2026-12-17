@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-gtm-data" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-gtm-data-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.itonamigtmdata" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.gtmdata" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiGtmData" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Itonami GTM Data Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the cloud-itonami blueprint fleet's go-to-market data, covering tenant repositories, ISCO vertical classifications, fleet sales records, and outreach artifacts managed via DataLad and Bac" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/itonami-gtm-data-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "GTM-DATA Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "GTM-DATA: cloud-itonami-gtm-data" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.ContentAddressedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "gtmDataToRepositoryAnchor",
+    "fromObject": "GtmDataSchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "gtmDataToCanonicalParent",
+    "fromObject": "GtmDataSchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 2 as const;
+export const SDK_PACKAGE_NAME = "@itonami/gtm-data-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,33 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "TenantRepository": "entityId",
-  "IscoVertical": "entityId",
-  "FleetSalesRecord": "entityId",
-  "DataLadSnapshot": "entityId",
-  "TenantChunk": "entityId",
-  "AdsStoreEntry": "entityId"
+  "GtmDataSchemeEntry": "schemeEntryId",
+  "GtmDataConceptNode": "conceptNodeId",
+  "GtmDataCrosswalkEdge": "crosswalkEdgeId",
+  "GtmDataReceipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "refresh-tenant-repository-snapshot": {
-    "objectType": "TenantRepository",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "GtmDataSchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "promote-isco-vertical-tenant-count": {
-    "objectType": "IscoVertical",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "GtmDataConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "generate-fleet-sales-record": {
-    "objectType": "FleetSalesRecord",
-    "primaryKey": "entityId"
-  },
-  "archive-data-lad-snapshot": {
-    "objectType": "DataLadSnapshot",
-    "primaryKey": "entityId"
-  },
-  "validate-tenant-chunk-completeness": {
-    "objectType": "TenantChunk",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "GtmDataCrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
