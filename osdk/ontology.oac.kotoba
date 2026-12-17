@@ -2,115 +2,95 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.itonamigtmdata.ontology
+(ontology cloud.itonami.gtmdata.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :confirmed)
+  (:as-of "2026-12-17")
   (:authority "cloud-itonami/app-itonami-cloud-itonami-gtm-data")
-  (:iri-base "https://itonami.cloud/ns/itonami-gtm-data#")
+  (:iri-base "https://itonami.cloud/ns/gtm-data#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :itonami-gtm-data/TenantRepository
+  (class :gtm-data/GtmDataSchemeEntry
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
-    (:primary-key :itonami-gtm-data/entityId)
-    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/repoName :itonami-gtm-data/iscoCode :itonami-gtm-data/maturityLevel :itonami-gtm-data/snapshotDate :itonami-gtm-data/hasGeneratedData])
-    (:invariant "repoName must match the pattern cloud-itonami-isco-'d{4} and iscoCode must be a valid 4-digit ISCO classification.")
-    (:meaning "Ensures each tenant repository is uniquely identified by its repoName within the fleet and carries a valid ISCO code."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtm-data/schemeEntryId)
+    (:required [:gtm-data/schemeEntryId :gtm-data/schemeCode :gtm-data/canonicalParentScheme :gtm-data/codebookDigest :gtm-data/revisionLabel])
+    (:invariant "Confirmed deterministically from official codebook + itonami/ontology/oac-keisan-shushu.kotoba.")
+    (:meaning "Canonical scheme entry implementing oac.ContentAddressedArtifact (GTM-DATA)"))
 
-  (class :itonami-gtm-data/IscoVertical
+  (class :gtm-data/GtmDataConceptNode
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
-    (:primary-key :itonami-gtm-data/entityId)
-    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/iscoCode :itonami-gtm-data/verticalLabel :itonami-gtm-data/majorGroup :itonami-gtm-data/subGroup :itonami-gtm-data/tenantCount])
-    (:invariant "A DataLadSnapshot with a snapshotDate earlier than the current run date must not have its generatedSizeBytes or totalTenants altered.")
-    (:meaning "Guarantees that once a DataLad snapshot is created for a given date, its content is not modified in place."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtm-data/conceptNodeId)
+    (:required [:gtm-data/conceptNodeId :gtm-data/classificationCode :gtm-data/canonicalLabel :gtm-data/hierarchyDepth :gtm-data/parentConceptCode :gtm-data/schemeEntryId])
+    (:invariant "Every concept node binds to a schemeEntryId and official classificationCode.")
+    (:meaning "Individual node in GTM-DATA hierarchy"))
 
-  (class :itonami-gtm-data/FleetSalesRecord
+  (class :gtm-data/GtmDataCrosswalkEdge
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
-    (:primary-key :itonami-gtm-data/entityId)
-    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/repoName :itonami-gtm-data/salesList :itonami-gtm-data/outreachDraft :itonami-gtm-data/adStrategy :itonami-gtm-data/snapshotDate])
-    (:invariant "For every TenantRepository with hasGeneratedData true, there must exist exactly one FleetSalesRecord with non-null salesList, outreachDraft,")
-    (:meaning "Enforces that every tenant repository in the fleet has a corresponding FleetSalesRecord with all three GTM artifacts populated."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtm-data/crosswalkEdgeId)
+    (:required [:gtm-data/crosswalkEdgeId :gtm-data/targetSchemeCode :gtm-data/targetConceptCode :gtm-data/mappingRelation :gtm-data/conceptNodeId])
+    (:invariant "Crosswalk edges carry non-empty targetSchemeCode and explicit mappingRelation.")
+    (:meaning "Cross-scheme semantic mapping edge for GTM-DATA"))
 
-  (class :itonami-gtm-data/DataLadSnapshot
+  (class :gtm-data/GtmDataReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
-    (:primary-key :itonami-gtm-data/entityId)
-    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/snapshotDate :itonami-gtm-data/totalTenants :itonami-gtm-data/storageBackend :itonami-gtm-data/annexed :itonami-gtm-data/generatedSizeBytes])
-    (:invariant "For a given DataLadSnapshot, tenantChunks must form a contiguous sequence from chunkIndex 0 to max(chunkIndex) with no missing indices.")
-    (:meaning "Ensures tenant chunks are sequentially indexed with no gaps, supporting reliable bulk retrieval from the key-value store."))
+    (:implements [:gov/DomainGovernedArtifact :oac/ContentAddressedArtifact])
+    (:verification-state :confirmed)
+    (:primary-key :gtm-data/receiptId)
+    (:required [:gtm-data/receiptId :gtm-data/rootCid :gtm-data/storageBackend :gtm-data/verifiedAt :gtm-data/schemeEntryId])
+    (:invariant "r2Used=false; every receipt records a valid CIDv1 rootCid.")
+    (:meaning "Content-addressed Backblaze B2 persistence receipt for GTM-DATA"))
 
-  (class :itonami-gtm-data/TenantChunk
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
-    (:primary-key :itonami-gtm-data/entityId)
-    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/chunkIndex :itonami-gtm-data/tenantCount :itonami-gtm-data/snapshotDate :itonami-gtm-data/isComplete])
-    (:invariant "activityCount on any AdsStoreEntry must not exceed 10000 governed activities.")
-    (:meaning "Prevents unbounded growth of governed activities within a single AdsStoreEntry."))
+  (relation :gtm-data/schemeToConceptNodes
+    (:from :gtm-data/GtmDataSchemeEntry)
+    (:to :gtm-data/GtmDataConceptNode)
+    (:foreign-key :gtm-data/schemeEntryId))
 
-  (class :itonami-gtm-data/AdsStoreEntry
-    (:extends [:kotoba/Resource])
-    (:implements [:itonami-gtm-data/DomainGovernedArtifact])
-    (:primary-key :itonami-gtm-data/entityId)
-    (:required [:itonami-gtm-data/entityId :itonami-gtm-data/repoName :itonami-gtm-data/activityCount :itonami-gtm-data/lastUpdated :itonami-gtm-data/isActive])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An entry in the fleet-wide sales and ads operational store, holding governed activities for a single tenant."))
+  (relation :gtm-data/conceptToCrosswalkEdges
+    (:from :gtm-data/GtmDataConceptNode)
+    (:to :gtm-data/GtmDataCrosswalkEdge)
+    (:foreign-key :gtm-data/conceptNodeId))
 
-  (relation :itonami-gtm-data/tenantRepositoryBelongsToVertical
-    (:from :itonami-gtm-data/TenantRepository)
-    (:to :itonami-gtm-data/IscoVertical)
-    (:foreign-key :itonami-gtm-data/entityId))
+  (relation :gtm-data/schemeToReceipts
+    (:from :gtm-data/GtmDataSchemeEntry)
+    (:to :gtm-data/GtmDataReceipt)
+    (:foreign-key :gtm-data/schemeEntryId))
 
-  (relation :itonami-gtm-data/fleetSalesRecordForRepository
-    (:from :itonami-gtm-data/FleetSalesRecord)
-    (:to :itonami-gtm-data/TenantRepository)
-    (:foreign-key :itonami-gtm-data/entityId))
+  (cross-relation :gtm-data/gtmDataToRepositoryAnchor
+    (:from :gtm-data/GtmDataSchemeEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :gtm-data/repositoryAnchorId))
 
-  (relation :itonami-gtm-data/dataLadSnapshotContainsChunk
-    (:from :itonami-gtm-data/DataLadSnapshot)
-    (:to :itonami-gtm-data/TenantChunk)
-    (:foreign-key :itonami-gtm-data/entityId))
+  (cross-relation :gtm-data/gtmDataToCanonicalParent
+    (:from :gtm-data/GtmDataSchemeEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/BunruiTaikeiScheme)
+    (:foreign-key :gtm-data/canonicalTargetId))
 
-  (relation :itonami-gtm-data/adsStoreEntryForRepository
-    (:from :itonami-gtm-data/AdsStoreEntry)
-    (:to :itonami-gtm-data/TenantRepository)
-    (:foreign-key :itonami-gtm-data/entityId))
-
-  (relation :itonami-gtm-data/fleetSalesRecordInSnapshot
-    (:from :itonami-gtm-data/FleetSalesRecord)
-    (:to :itonami-gtm-data/DataLadSnapshot)
-    (:foreign-key :itonami-gtm-data/entityId))
-
-  (action :itonami-gtm-data/refresh-tenant-repository-snapshot
-    (:target :itonami-gtm-data/TenantRepository)
+  (action :gtm-data/confirm-taxonomy-scheme
+    (:target :gtm-data/GtmDataSchemeEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Updates the snapshotDate and hasGeneratedData fields for a tenant repository after a new fleet-wide generation run completes."))
+    (:meaning "Confirm GTM-DATA scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run."))
 
-  (action :itonami-gtm-data/promote-isco-vertical-tenant-count
-    (:target :itonami-gtm-data/IscoVertical)
+  (action :gtm-data/register-concept-node
+    (:target :gtm-data/GtmDataConceptNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Recalculates the tenantCount for an ISCO vertical based on the current set of tenant repositories mapped to it."))
+    (:meaning "Deterministically register a GTM-DATA concept node from the official codebook."))
 
-  (action :itonami-gtm-data/generate-fleet-sales-record
-    (:target :itonami-gtm-data/FleetSalesRecord)
+  (action :gtm-data/record-crosswalk-edge
+    (:target :gtm-data/GtmDataCrosswalkEdge)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates or updates a fleet sales record for a tenant repository, populating salesList, outreachDraft, and adStrategy references."))
-
-  (action :itonami-gtm-data/archive-data-lad-snapshot
-    (:target :itonami-gtm-data/DataLadSnapshot)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Marks a DataLad snapshot as archived and triggers git-annex drop to release local B2 content while preserving the pointer."))
-
-  (action :itonami-gtm-data/validate-tenant-chunk-completeness
-    (:target :itonami-gtm-data/TenantChunk)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Checks whether all expected tenants are present in a chunk and sets isComplete to true if validation passes."))
+    (:meaning "Record a verified crosswalk edge from GTM-DATA."))
 
 )

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,323 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cloud-itonami-gtm-data under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objTenantRepository = defineObject({
-  apiName: "TenantRepository",
-  displayName: "Tenant Repository",
-  pluralDisplayName: "Tenant Repositorys",
-  description: "A single cloud-itonami-* repository within the fleet, classified by ISCO vertical and maturity level.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objGtmDataSchemeEntry = defineObject({
+  apiName: "GtmDataSchemeEntry",
+  displayName: "GTM-DATA Scheme Entry",
+  pluralDisplayName: "GTM-DATA Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (GTM-DATA).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    repoName: str(),
-    iscoCode: str(),
-    maturityLevel: str(),
-    snapshotDate: ts(),
-    hasGeneratedData: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objIscoVertical = defineObject({
-  apiName: "IscoVertical",
-  displayName: "ISCO Vertical",
-  pluralDisplayName: "ISCO Verticals",
-  description: "An ISCO (International Standard Classification of Occupations) vertical grouping used to categorize tenant repositories.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objGtmDataConceptNode = defineObject({
+  apiName: "GtmDataConceptNode",
+  displayName: "GTM-DATA Concept Node",
+  pluralDisplayName: "GTM-DATA Concept Nodes",
+  description: "Deterministic classification node implementing oac.ContentAddressedArtifact.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    iscoCode: str(),
-    verticalLabel: str(),
-    majorGroup: int(),
-    subGroup: int(),
-    tenantCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objFleetSalesRecord = defineObject({
-  apiName: "FleetSalesRecord",
-  displayName: "Fleet Sales Record",
-  pluralDisplayName: "Fleet Sales Records",
-  description: "A single tenant's go-to-market sales entry within the fleet-wide sales and ads summary.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objGtmDataCrosswalkEdge = defineObject({
+  apiName: "GtmDataCrosswalkEdge",
+  displayName: "GTM-DATA Crosswalk Edge",
+  pluralDisplayName: "GTM-DATA Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting GTM-DATA concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    repoName: str(),
-    salesList: str(),
-    outreachDraft: str(),
-    adStrategy: str(),
-    snapshotDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objDataLadSnapshot = defineObject({
-  apiName: "DataLadSnapshot",
-  displayName: "DataLad Snapshot",
-  pluralDisplayName: "DataLad Snapshots",
-  description: "A dated snapshot directory within the DataLad dataset, containing fleet-wide generated artifacts.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objGtmDataReceipt = defineObject({
+  apiName: "GtmDataReceipt",
+  displayName: "GTM-DATA Yataverse Receipt",
+  pluralDisplayName: "GTM-DATA Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for GTM-DATA.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    snapshotDate: ts(),
-    totalTenants: int(),
+    receiptId: str(),
+    rootCid: str(),
     storageBackend: str(),
-    annexed: bool(),
-    generatedSizeBytes: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objTenantChunk = defineObject({
-  apiName: "TenantChunk",
-  displayName: "Tenant Chunk",
-  pluralDisplayName: "Tenant Chunks",
-  description: "A chunked segment of the key-value tenant store used for bulk governed activity persistence.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    chunkIndex: int(),
-    tenantCount: int(),
-    snapshotDate: ts(),
-    isComplete: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAdsStoreEntry = defineObject({
-  apiName: "AdsStoreEntry",
-  displayName: "Ads Store Entry",
-  pluralDisplayName: "Ads Store Entrys",
-  description: "An entry in the fleet-wide sales and ads operational store, holding governed activities for a single tenant.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    repoName: str(),
-    activityCount: int(),
-    lastUpdated: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkTenantRepositoryBelongsToVertical = defineLink({
-  apiName: "tenantRepositoryBelongsToVertical",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objTenantRepository,
+    object: objGtmDataSchemeEntry,
     metadata: {
-      apiName: "tenantRepositories",
-      displayName: "tenantRepositories",
-      pluralDisplayName: "tenantRepositories",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIscoVertical,
+    object: objGtmDataConceptNode,
     metadata: {
-      apiName: "iscoVertical",
-      displayName: "iscoVertical",
-      pluralDisplayName: "iscoVertical",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkFleetSalesRecordForRepository = defineLink({
-  apiName: "fleetSalesRecordForRepository",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objFleetSalesRecord,
+    object: objGtmDataConceptNode,
     metadata: {
-      apiName: "fleetSalesRecords",
-      displayName: "fleetSalesRecords",
-      pluralDisplayName: "fleetSalesRecords",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTenantRepository,
+    object: objGtmDataCrosswalkEdge,
     metadata: {
-      apiName: "tenantRepository",
-      displayName: "tenantRepository",
-      pluralDisplayName: "tenantRepository",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkDataLadSnapshotContainsChunk = defineLink({
-  apiName: "dataLadSnapshotContainsChunk",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objDataLadSnapshot,
+    object: objGtmDataSchemeEntry,
     metadata: {
-      apiName: "tenantChunks",
-      displayName: "tenantChunks",
-      pluralDisplayName: "tenantChunks",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTenantChunk,
+    object: objGtmDataReceipt,
     metadata: {
-      apiName: "dataLadSnapshot",
-      displayName: "dataLadSnapshot",
-      pluralDisplayName: "dataLadSnapshot",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkAdsStoreEntryForRepository = defineLink({
-  apiName: "adsStoreEntryForRepository",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "gtmDataToRepositoryAnchor",
   one: {
-    object: objAdsStoreEntry,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "adsStoreEntries",
-      displayName: "adsStoreEntries",
-      pluralDisplayName: "adsStoreEntries",
+      apiName: "gtmDataGovernedRecords",
+      displayName: "gtmDataGovernedRecords",
+      pluralDisplayName: "gtmDataGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTenantRepository,
+    object: objGtmDataSchemeEntry,
     metadata: {
-      apiName: "tenantRepositoryRef4",
-      displayName: "tenantRepositoryRef4",
-      pluralDisplayName: "tenantRepositoryRef4",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkFleetSalesRecordInSnapshot = defineLink({
-  apiName: "fleetSalesRecordInSnapshot",
+export const linkToCanonicalParent = defineLink({
+  apiName: "gtmDataToCanonicalParent",
   one: {
-    object: objFleetSalesRecord,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "fleetSalesRecordsViaFleetSalesRecordInSnapshot",
-      displayName: "fleetSalesRecordsViaFleetSalesRecordInSnapshot",
-      pluralDisplayName: "fleetSalesRecordsViaFleetSalesRecordInSnapshot",
+      apiName: "gtmDataSchemeItems",
+      displayName: "gtmDataSchemeItems",
+      pluralDisplayName: "gtmDataSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objDataLadSnapshot,
+    object: objGtmDataSchemeEntry,
     metadata: {
-      apiName: "dataLadSnapshot",
-      displayName: "dataLadSnapshot",
-      pluralDisplayName: "dataLadSnapshot",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionRefreshTenantRepositorySnapshot = defineCreateObjectAction({
-  objectType: objTenantRepository,
-  apiName: "refresh-tenant-repository-snapshot",
-  displayName: "Refresh Tenant Repository Snapshot",
-  description: "Updates the snapshotDate and hasGeneratedData fields for a tenant repository after a new fleet-wide generation run completes.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objGtmDataSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm GTM-DATA scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    repoName: reqStr(),
-    iscoCode: reqStr(),
-    maturityLevel: reqStr(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -356,17 +363,17 @@ export const actionRefreshTenantRepositorySnapshot = defineCreateObjectAction({
   },
 });
 
-export const actionPromoteIscoVerticalTenantCount = defineCreateObjectAction({
-  objectType: objIscoVertical,
-  apiName: "promote-isco-vertical-tenant-count",
-  displayName: "Promote ISCO Vertical Tenant Count",
-  description: "Recalculates the tenantCount for an ISCO vertical based on the current set of tenant repositories mapped to it.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objGtmDataConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a GTM-DATA concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    iscoCode: reqStr(),
-    verticalLabel: reqStr(),
-    majorGroup: reqInt(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -375,55 +382,17 @@ export const actionPromoteIscoVerticalTenantCount = defineCreateObjectAction({
   },
 });
 
-export const actionGenerateFleetSalesRecord = defineCreateObjectAction({
-  objectType: objFleetSalesRecord,
-  apiName: "generate-fleet-sales-record",
-  displayName: "Generate Fleet Sales Record",
-  description: "Creates or updates a fleet sales record for a tenant repository, populating salesList, outreachDraft, and adStrategy references.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objGtmDataCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from GTM-DATA.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    repoName: reqStr(),
-    salesList: reqStr(),
-    outreachDraft: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionArchiveDataLadSnapshot = defineCreateObjectAction({
-  objectType: objDataLadSnapshot,
-  apiName: "archive-data-lad-snapshot",
-  displayName: "Archive DataLad Snapshot",
-  description: "Marks a DataLad snapshot as archived and triggers git-annex drop to release local B2 content while preserving the pointer.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    snapshotDate: reqTs(),
-    totalTenants: reqInt(),
-    storageBackend: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateTenantChunkCompleteness = defineCreateObjectAction({
-  objectType: objTenantChunk,
-  apiName: "validate-tenant-chunk-completeness",
-  displayName: "Validate Tenant Chunk Completeness",
-  description: "Checks whether all expected tenants are present in a chunk and sets isComplete to true if validation passes.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    chunkIndex: reqInt(),
-    tenantCount: reqInt(),
-    snapshotDate: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
